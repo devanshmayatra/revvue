@@ -16,9 +16,9 @@ from train import (
     set_training_mode
 )
 
-BATCH_SIZES = [16, 32, 64, 128, 256]
-WARMUP_STEPS = 10
-BENCHMARK_STEPS = 50
+BATCH_SIZES = [512, 256, 128, 64, 32, 16]
+WARMUP_STEPS = 50
+BENCHMARK_STEPS = 100
 DEVICE = torch.device("cuda")
 
 
@@ -141,7 +141,7 @@ def main():
         gc.collect()
         torch.cuda.empty_cache()
 
-    output = Path("results/h100_benchmark.json")
+    output = Path("results/h100_benchmark_v2.json")
     output.parent.mkdir(parents=True, exist_ok=True)
 
     with open(output, "w") as f:
