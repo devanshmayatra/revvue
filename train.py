@@ -558,9 +558,9 @@ def evaluate_best_checkpoint(
 
     with torch.no_grad():
         for name, param in model.named_parameters():
-            if name in checkpoint["model_state_dict"]:
+            if name in checkpoint["trainable_state"]:
                 param.copy_(
-                    checkpoint["model_state_dict"][name]
+                    checkpoint["trainable_state"][name]
                 )
 
     val_loader = DataLoader(
@@ -787,16 +787,6 @@ def main():
     print("Class weights:", criterion.weight)
 
     best_path = train(
-        model,
-        dataset,
-        collator,
-        optimizer,
-        criterion,
-        device,
-        args
-    )
-    
-    best_path = train(
         model, dataset, collator,
         optimizer, criterion, device, args
     )
@@ -807,8 +797,6 @@ def main():
         model, dataset, collator,
         criterion, device, args, best_path
     )
-
-    print("Best checkpoint:", best_path)
 
 
 if __name__ == "__main__":
