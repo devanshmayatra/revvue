@@ -101,15 +101,20 @@ class BertSentimentClassifier(nn.Module):
             add_pooling_layer=False
         )
 
-        # Freeze all pretrained parameters
+        # Freeze the entire BERT backbone
         for param in self.bert.parameters():
             param.requires_grad = False
 
-        # Unfreeze the last N transformer layers
+        # Unfreeze selected transformer blocks
         if unfreeze_layers > 0:
             for layer in self.bert.encoder.layer[-unfreeze_layers:]:
                 for param in layer.parameters():
                     param.requires_grad = True
+
+        # Enable true full fine-tuning
+        if unfreeze_layers == len(self.bert.encoder.layer):
+            for param in self.bert.embeddings.parameters():
+                param.requires_grad = True
 
         self.classifier = nn.Sequential(
             nn.Dropout(dropout),
@@ -125,12 +130,18 @@ class BertSentimentClassifier(nn.Module):
 def set_training_mode(model):
     model.train()
 
-    model.bert.embeddings.eval()
+    if not any(
+        p.requires_grad
+        for p in model.bert.embeddings.parameters()
+    ):
+        model.bert.embeddings.eval()
 
     for layer in model.bert.encoder.layer:
-        if not any(p.requires_grad for p in layer.parameters()):
+        if not any(
+            p.requires_grad
+            for p in layer.parameters()
+        ):
             layer.eval()
-            
 
 def compute_class_weights(dataset, device):
     labels = np.asarray(dataset["labels"])
