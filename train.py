@@ -25,6 +25,13 @@ from sklearn.metrics import (
     confusion_matrix
 )
 
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+from sklearn.metrics import ConfusionMatrixDisplay
+
 MODEL_NAME = "google-bert/bert-large-uncased"
 DATA_DIR = Path("data/prepared_data")
 SEED = 42
@@ -539,6 +546,121 @@ def train(
 
     return best_path
 
+def evaluate_best_checkpoint(
+    model, dataset, collator, criterion,
+    device, args, best_path
+):
+    checkpoint = torch.load(
+        best_path,
+        map_location="cpu",
+        weights_only=True
+    )
+
+    with torch.no_grad():
+        for name, param in model.named_parameters():
+            if name in checkpoint["model_state_dict"]:
+                param.copy_(
+                    checkpoint["model_state_dict"][name]
+                )
+
+    val_loader = DataLoader(
+        dataset["val"],
+        batch_size=args.batch_size,
+        shuffle=False,
+        collate_fn=collator,
+        pin_memory=True
+    )
+
+    metrics = evaluate(
+        model, val_loader, criterion, device
+    )
+
+    targets = metrics["targets"]
+    predictions = metrics["predictions"]
+
+    report = classification_report(
+        targets,
+        predictions,
+        labels=[0, 1, 2],
+        target_names=["Negative", "Neutral", "Positive"],
+        output_dict=True,
+        zero_division=0
+    )
+
+    cm = confusion_matrix(
+        targets,
+        predictions,
+        labels=[0, 1, 2]
+    )
+
+    results = {
+        "experiment": args.name,
+        "configuration": vars(args),
+        "checkpoint_step": checkpoint["global_step"],
+        "validation_metrics": {
+            "loss": float(metrics["loss"]),
+            "accuracy": float(metrics["accuracy"]),
+            "macro_f1": float(metrics["macro_f1"]),
+            "weighted_f1": float(metrics["weighted_f1"])
+        },
+        "classification_report": report,
+        "confusion_matrix": cm.tolist()
+    }
+
+    output_dir = Path("results") / args.name
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    with open(output_dir / "evaluation.json", "w") as f:
+        json.dump(results, f, indent=2)
+        
+    cm_normalized = confusion_matrix(
+        targets,
+        predictions,
+        labels=[0, 1, 2],
+        normalize="true"
+    )
+
+    fig, ax = plt.subplots(figsize=(7, 6))
+
+    display = ConfusionMatrixDisplay(
+        confusion_matrix=cm_normalized,
+        display_labels=["Negative", "Neutral", "Positive"]
+    )
+
+    display.plot(
+        ax=ax,
+        cmap="Blues",
+        values_format=".2%"
+    )
+
+    ax.set_title(f"{args.name}\nValidation Confusion Matrix")
+
+    fig.tight_layout()
+
+    fig.savefig(
+        output_dir / "confusion_matrix.png",
+        dpi=200,
+        bbox_inches="tight"
+    )
+
+    plt.close(fig)
+
+    print("\nBest checkpoint evaluation:")
+
+    print(classification_report(
+        targets,
+        predictions,
+        labels=[0, 1, 2],
+        target_names=["Negative", "Neutral", "Positive"],
+        digits=4,
+        zero_division=0
+    ))
+
+    print("Confusion matrix:")
+    print(cm)
+
+    print("Results saved:", output_dir)
+
 def parse_args():
     parser = argparse.ArgumentParser()
 
@@ -672,6 +794,18 @@ def main():
         criterion,
         device,
         args
+    )
+    
+    best_path = train(
+        model, dataset, collator,
+        optimizer, criterion, device, args
+    )
+
+    print("Best checkpoint:", best_path)
+
+    evaluate_best_checkpoint(
+        model, dataset, collator,
+        criterion, device, args, best_path
     )
 
     print("Best checkpoint:", best_path)
