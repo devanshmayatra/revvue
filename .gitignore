@@ -1,5 +1,23 @@
+# Data
+data/
+*.parquet
 
+# Model weights and checkpoints
+checkpoints/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
 
-# Ignore datasets
-/data/
-*.gdoc
+# Training logs
+runs/
+logs/
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+.env
+
+# Temporary files
+*.tmp
