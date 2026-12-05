@@ -21,3 +21,10 @@ __pycache__/
 
 # Temporary files
 *.tmp
+
+# Local experiment artifacts
+artifacts/
+
+# Keep only SVG figures on GitHub
+figures/**/*.pdf
+figures/**/*.png
