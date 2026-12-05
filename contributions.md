@@ -35,3 +35,13 @@ This file tracks individual contributions to the project.
 - Implemented model-specific Hugging Face tokenization for all three splits.
 - Created separate PyTorch DataLoaders with dynamic padding for training, validation, and testing.
 - Documented the preparation workflow and provided separate notebook routes for rebuilding the datasets or loading the prepared files.
+
+## November 1, 2026 — Anastasiia Lapshina
+
+- Implemented end-to-end fine-tuning of pretrained BERT-tiny with a three-class sentiment classifier.
+- Added class-weighted cross-entropy and checkpoint selection based on validation macro-F1.
+- Conducted six Optuna trials to tune learning rate, batch size, and weight decay using fixed stratified subsets.
+- Trained the selected configuration on the complete training split and compared its validation performance with the baseline, retaining the better-performing baseline.
+- Created training and validation loss curves and class-specific evaluation reports.
+- Evaluated the selected model on the held-out test split, achieving 78.26% accuracy and 0.6772 macro-F1.
+- Added exports of trained model weights, training logs, and evaluation metrics, and documented the experimental workflow and findings.
