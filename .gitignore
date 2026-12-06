@@ -1,11 +1,31 @@
+# Data
+data/
+*.parquet
 
+# Model weights and checkpoints
+checkpoints/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
 
-# Ignore datasets
-/data/
-/.venv-bert-base/
-/checkpoints/
-/runs/
+# Logs and local experiment artifacts
+runs/
+logs/
 /results/
-/logs/
+artifacts/
+
+# Python environments and caches
 __pycache__/
+.ipynb_checkpoints/
+.venv/
+/.venv-bert-base/
+.env
+
+# Temporary files
+*.tmp
 *.gdoc
+
+# Figure exports
+figures/**/*.pdf
+figures/**/*.png
