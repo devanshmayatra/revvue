@@ -9,22 +9,23 @@ checkpoints/
 *.safetensors
 *.ckpt
 
-# Training logs
+# Logs and local experiment artifacts
 runs/
 logs/
+/results/
+artifacts/
 
-# Python
+# Python environments and caches
 __pycache__/
 .ipynb_checkpoints/
 .venv/
+/.venv-bert-base/
 .env
 
 # Temporary files
 *.tmp
+*.gdoc
 
-# Local experiment artifacts
-artifacts/
-
-# Keep only SVG figures on GitHub
+# Figure exports
 figures/**/*.pdf
 figures/**/*.png
