@@ -1,16 +1,22 @@
 """Download the team's existing splits without creating new split assignments."""
 from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parent
 from urllib.request import urlopen
 import shutil
+import argparse
 import pyarrow.parquet as pq
 
 BASE_URL = "https://github.com/devanshmayatra/revvue/releases/download/data-v1"
 
 
 def main():
-    directory = Path("data/prepared_data")
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--splits', nargs='+', choices=['train', 'val', 'test'], default=['train', 'val'])
+    args = parser.parse_args()
+    directory = (PROJECT_DIR / "data/prepared_data")
     directory.mkdir(parents=True, exist_ok=True)
-    for split in ("train", "val"):
+    for split in args.splits:
         path = directory / f"{split}.parquet"
         if not path.exists():
             temporary = path.with_suffix(".parquet.part")

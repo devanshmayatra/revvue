@@ -10,7 +10,7 @@
 #SBATCH --error=logs/%x-%j.err
 
 set -euo pipefail
-cd "${SLURM_SUBMIT_DIR:?Submit this job with bash bert_base/submit.sh}"
+cd "${SLURM_SUBMIT_DIR:?Submit this job with bash submit.sh}"
 module load python/3.10.10/gcc/11.3.0/nocuda/linux-rhel8-zen2
 unset PYTHONPATH PYTHONHOME
 export HF_HOME="$HOME/scratch/cache/huggingface"
@@ -26,9 +26,9 @@ if [[ ! -x "$VENV/bin/python" ]]; then
     python -m venv "$VENV"
 fi
 source "$VENV/bin/activate"
-python -m pip install -r bert_base/requirements.txt
+python -m pip install -r requirements.txt
 nvidia-smi
-python bert_base/prepare_data.py
+python prepare_data.py
 mkdir -p results/bert_base
 python -m pip freeze > "results/bert_base/environment-${SLURM_JOB_ID}.txt"
 
@@ -48,10 +48,10 @@ for phase in smoke full; do
             extra+=(--smoke-test)
         fi
         echo "Starting $phase: $name"
-        python bert_base/train.py --name "$name" \
+        python train.py --name "$name" \
             --unfreeze-layers "${layers[$i]}" --epochs "$epochs" \
             --batch-size 32 --bert-lr 2e-5 --classifier-lr 1e-3 \
             --weight-decay 0.01 --dropout 0.1 --save-every 500 "${extra[@]}"
     done
 done
-python bert_base/summarize.py
+python summarize.py

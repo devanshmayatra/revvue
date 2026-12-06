@@ -3,9 +3,11 @@ import csv
 import json
 from pathlib import Path
 
+PROJECT_DIR = Path(__file__).resolve().parent
+
 
 def main():
-    directory = Path("results/bert_base")
+    directory = (PROJECT_DIR / "results/bert_base")
     rows = []
     for name in ("E1_base_last2_weighted", "E2_base_last4_weighted",
                  "E3_base_full_weighted", "E4_base_full_unweighted"):

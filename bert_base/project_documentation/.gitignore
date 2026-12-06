@@ -1,0 +1,11 @@
+
+
+# Ignore datasets
+/data/
+/.venv-bert-base/
+/checkpoints/
+/runs/
+/results/
+/logs/
+__pycache__/
+*.gdoc

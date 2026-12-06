@@ -1,0 +1,73 @@
+{
+  "experiment": "smoke_24427793_E3_base_full_weighted",
+  "configuration": {
+    "name": "smoke_24427793_E3_base_full_weighted",
+    "unfreeze_layers": 12,
+    "epochs": 1,
+    "batch_size": 32,
+    "bert_lr": 2e-05,
+    "classifier_lr": 0.001,
+    "weight_decay": 0.01,
+    "dropout": 0.1,
+    "save_every": 500,
+    "unweighted": false,
+    "smoke_test": true
+  },
+  "checkpoint_step": 16,
+  "validation_metrics": {
+    "loss": 0.9587806291212895,
+    "accuracy": 0.8359375,
+    "macro_f1": 0.5299145299145299,
+    "weighted_f1": 0.7688301282051282
+  },
+  "classification_report": {
+    "Negative": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1-score": 0.6666666666666666,
+      "support": 5.0
+    },
+    "Neutral": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 20.0
+    },
+    "Positive": {
+      "precision": 0.864406779661017,
+      "recall": 0.9902912621359223,
+      "f1-score": 0.9230769230769231,
+      "support": 103.0
+    },
+    "accuracy": 0.8359375,
+    "macro avg": {
+      "precision": 0.4548022598870056,
+      "recall": 0.6634304207119741,
+      "f1-score": 0.5299145299145299,
+      "support": 128.0
+    },
+    "weighted avg": {
+      "precision": 0.7151085805084746,
+      "recall": 0.8359375,
+      "f1-score": 0.7688301282051282,
+      "support": 128.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      5,
+      0,
+      0
+    ],
+    [
+      4,
+      0,
+      16
+    ],
+    [
+      1,
+      0,
+      102
+    ]
+  ]
+}

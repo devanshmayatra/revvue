@@ -10,6 +10,8 @@ import torch
 import torch.nn as nn
 
 from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parent
 from datasets import load_dataset
 from transformers import (
     AutoTokenizer,
@@ -33,7 +35,7 @@ import matplotlib.pyplot as plt
 from sklearn.metrics import ConfusionMatrixDisplay
 
 MODEL_NAME = "google-bert/bert-base-uncased"
-DATA_DIR = Path("data/prepared_data")
+DATA_DIR = (PROJECT_DIR / "data/prepared_data")
 SEED = 42
 MAX_LENGTH = 256
 
@@ -363,7 +365,7 @@ def train(
     device,
     args
 ):
-    checkpoint_dir = Path("checkpoints/bert_base") / args.name
+    checkpoint_dir = (PROJECT_DIR / "checkpoints/bert_base") / args.name
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
     latest_path = checkpoint_dir / "latest.pt"
@@ -398,7 +400,7 @@ def train(
         )
 
     writer = SummaryWriter(
-        log_dir=f"runs/bert_base/{args.name}",
+        log_dir=str(PROJECT_DIR / "runs/bert_base" / args.name),
         purge_step=global_step + 1
     )
 
@@ -620,7 +622,7 @@ def evaluate_best_checkpoint(
         "confusion_matrix": cm.tolist()
     }
 
-    output_dir = Path("results/bert_base") / args.name
+    output_dir = (PROJECT_DIR / "results/bert_base") / args.name
     output_dir.mkdir(parents=True, exist_ok=True)
 
     with open(output_dir / "evaluation.json", "w") as f:
@@ -702,7 +704,7 @@ def parse_args():
     return args
 
 def validate_experiment_config(args):
-    checkpoint_dir = Path("checkpoints/bert_base") / args.name
+    checkpoint_dir = (PROJECT_DIR / "checkpoints/bert_base") / args.name
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
     config_path = checkpoint_dir / "config.json"
