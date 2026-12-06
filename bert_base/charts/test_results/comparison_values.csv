@@ -1,0 +1,4 @@
+model_and_split,Negative,Neutral,Positive,Macro-F1
+BERT-tiny (test),68.5,47.8,86.9,67.7
+BERT-base (test),77.70934737260356,49.345389302399944,92.54214052904723,73.1989590680169
+BERT-large (test),79.4,51.9,92.5,74.6
